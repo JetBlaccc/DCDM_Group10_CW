@@ -87,7 +87,7 @@
 <text text-anchor="start" x="495" y="-195.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#666666">varchar(30)</text>
 <text text-anchor="start" x="578" y="-196.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#3d8a3a">PK</text>
 <text text-anchor="start" x="386" y="-175.2" font-family="Helvetica,sans-Serif" font-size="11.00">parameter_name</text>
-<text text-anchor="start" x="495" y="-175.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#666666">varchar(150)</text>
+<text text-anchor="start" x="495" y="-175.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#666666">varchar(200)</text>
 <text text-anchor="start" x="578" y="-175.2" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
 <text text-anchor="start" x="386" y="-156.2" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">procedure_id</text>
 <text text-anchor="start" x="495" y="-155.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#666666">int ?</text>
@@ -177,9 +177,9 @@
 <text text-anchor="start" x="921" y="-397.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#666666">varchar(30) ?</text>
 <text text-anchor="start" x="1011" y="-398.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#2f6db3">FK</text>
 <text text-anchor="start" x="768" y="-377.2" font-family="Helvetica,sans-Serif" font-size="11.00">parameter_name_unlinked</text>
-<text text-anchor="start" x="921" y="-377.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#666666">varchar(150) ?</text>
+<text text-anchor="start" x="921" y="-377.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#666666">varchar(200) ?</text>
 <text text-anchor="start" x="1011" y="-377.2" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text text-anchor="start" x="768" y="-357.2" font-family="Helvetica,sans-Serif" font-size="11.00">mouse_strain</text>
+<text text-anchor="start" x="768" y="-357.2" font-family="Helvetica,sans-Serif" font-size="11.00">strain_name</text>
 <text text-anchor="start" x="921" y="-357.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#666666">varchar(30)</text>
 <text text-anchor="start" x="1011" y="-357.2" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
 <text text-anchor="start" x="768" y="-337.2" font-family="Helvetica,sans-Serif" font-size="11.00">mouse_life_stage</text>
@@ -374,7 +374,7 @@
 <text text-anchor="start" x="926" y="-165.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#666666">varchar(30)</text>
 <text text-anchor="start" x="1006" y="-166.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#3d8a3a">FK</text>
 <text text-anchor="start" x="773" y="-145.2" font-family="Helvetica,sans-Serif" font-size="11.00">name</text>
-<text text-anchor="start" x="926" y="-145.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#666666">varchar(150)</text>
+<text text-anchor="start" x="926" y="-145.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#666666">varchar(200)</text>
 <text text-anchor="start" x="1006" y="-145.2" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
 <text text-anchor="start" x="773" y="-125.2" font-family="Helvetica,sans-Serif" font-size="11.00">description</text>
 <text text-anchor="start" x="926" y="-125.2" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#666666">text ?</text>
