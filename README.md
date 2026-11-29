@@ -28,7 +28,7 @@ Then load the database and start the dashboard (replace `your_user` with your My
 
 ```bash
 mysql -u your_user -p -e "CREATE DATABASE impc_group10;"
-gunzip < impc_group10_sql/impc_group10_dump.sql.gz | mysql -u root -p impc_group10
+gunzip < impc_group10_sql/impc_group10_dump.sql.gz | mysql -u your_user -p impc_group10
 ```
 
 Before starting the dashboard, type your MySQL password into `rshiny/db_config.R`.
