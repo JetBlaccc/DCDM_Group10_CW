@@ -1,54 +1,23 @@
--- =====================================================================
--- load.sql  |  DCDM Group 10 (7BBG1003)
+-- load.sql | DCDM Group 10 (7BBG1003)
 -- Fills the impc_group10 database with the 16 CSVs in db_tables/
--- =====================================================================
---
--- What this script does
--- ---------------------
--- schema.sql built 16 empty tables. This script loads each CSV made in R
--- (03_metadata_cleaning and 04_split) into its table, then checks that
--- every table has the expected number of rows.
---
--- Why it is written this way
--- --------------------------
--- * Parents first: a row can only point to a row that already exists,
---   so gene, parameter, disease... are loaded before analysis,
---   gene_disease, lacz_expression...
--- * Foreign key checks stay ON, so MySQL refuses any row that does not
---   link up. A successful load therefore proves the links are correct.
--- * Every column is first read into an @variable, then cleaned on the way in:
---     - NULLIF(..., 'NA')        R writes missing values as the text NA;
---                                this turns them into a real NULL
---     - TRIM(TRAILING '\r' ...)  removes stray Windows line endings
---     - (... = 'TRUE')           R writes TRUE/FALSE; BOOLEAN columns need 1/0
---     - @n_parameters, @n_analyses are counts made in R for checking;
---                                they are read and discarded, not stored
---
--- How to run
--- ----------
--- Run AFTER schema.sql. The file paths ('db_tables/...') are relative to
--- the project folder, so the script must be run from there.
---
---   Option A - Terminal (recommended):
---     cd ~/Desktop/IMPC_Group10
---     mysql --local-infile=1 -u root -p < impc_group10_sql/load.sql
---
---   Option B - DBeaver:
---     1. Connection settings -> Driver properties -> allowLoadLocalInfile = TRUE
---     2. DBeaver does not know the project folder, so replace 'db_tables/'
---        with the full path, e.g. '/Users/<you>/Desktop/IMPC_Group10/db_tables/'
---
--- The script ends with checks: row counts against the numbers from R,
--- and a check that missing values are real NULLs.
--- =====================================================================
 
--- Allow loading from local files (needs root; resets when MySQL restarts)
+-- This script loads each table made in R, then checks that every table has the expected number of rows
+-- Parents are loaded first because a row can only point to a row that already exists (gene, parameter, disease... before analysis, gene_disease, lacz_expression...)
+-- Foreign key checks stay ON so mysql refuses any row that doesnt link up, so if the load works the links are correct
+-- Every column is read into an @variable first and cleaned on the way in:
+--   NULLIF(..., 'NA') turns the text NA that R writes for missing values into a real NULL
+--   TRIM(TRAILING '\r' ...) removes leftover windows line endings
+--   (... = 'TRUE') turns R's TRUE/FALSE into 1/0 for the BOOLEAN columns
+--   @n_parameters and @n_analyses are counts made in R for checking, they are read and thrown away, not stored
+
+-- The script ends with checks: row counts against the numbers from R, and a check that missing values are real NULLs
+
+-- Allow loading from local files (needs root, resets when MySQL restarts)
 SET GLOBAL local_infile = 1;
 USE impc_group10;
-SET FOREIGN_KEY_CHECKS = 1;   -- Keep link checks ON: MySQL refuses any row that does not link up
+SET FOREIGN_KEY_CHECKS = 1;   -- Keep link checks on so mysql refuses rows that dont link up
 
 -- species  <-  species.csv
--- Parent table: mouse, human, macaque
 LOAD DATA LOCAL INFILE 'db_tables/species.csv'
   INTO TABLE species
   CHARACTER SET utf8mb4
@@ -63,8 +32,6 @@ LOAD DATA LOCAL INFILE 'db_tables/species.csv'
     ensembl_prefix = NULLIF(TRIM(TRAILING '\r' FROM @ensembl_prefix), 'NA');
 
 -- impc_procedure  <-  procedure.csv
--- Parent table. The CSV is procedure.csv, but the table is impc_procedure
--- (PROCEDURE is a reserved word in MySQL). is_mandatory: text TRUE/FALSE -> 1/0
 LOAD DATA LOCAL INFILE 'db_tables/procedure.csv'
   INTO TABLE impc_procedure
   CHARACTER SET utf8mb4
@@ -79,7 +46,6 @@ LOAD DATA LOCAL INFILE 'db_tables/procedure.csv'
     is_mandatory = (TRIM(TRAILING '\r' FROM @is_mandatory) = 'TRUE');
 
 -- gene  <-  gene.csv
--- Parent table: the hub every other table links to. in_impc_data: TRUE/FALSE -> 1/0
 LOAD DATA LOCAL INFILE 'db_tables/gene.csv'
   INTO TABLE gene
   CHARACTER SET utf8mb4
@@ -93,7 +59,6 @@ LOAD DATA LOCAL INFILE 'db_tables/gene.csv'
     in_impc_data = (TRIM(TRAILING '\r' FROM @in_impc_data) = 'TRUE');
 
 -- disease  <-  disease.csv
--- Parent table: Disease Ontology terms
 LOAD DATA LOCAL INFILE 'db_tables/disease.csv'
   INTO TABLE disease
   CHARACTER SET utf8mb4
@@ -106,7 +71,6 @@ LOAD DATA LOCAL INFILE 'db_tables/disease.csv'
     disease_name = NULLIF(TRIM(TRAILING '\r' FROM @disease_name), 'NA');
 
 -- human_gene  <-  human_gene.csv
--- Needs gene loaded first (mgi_id must exist in gene)
 LOAD DATA LOCAL INFILE 'db_tables/human_gene.csv'
   INTO TABLE human_gene
   CHARACTER SET utf8mb4
@@ -121,7 +85,6 @@ LOAD DATA LOCAL INFILE 'db_tables/human_gene.csv'
     mgi_id = NULLIF(TRIM(TRAILING '\r' FROM @mgi_id), 'NA');
 
 -- ensembl_gene  <-  ensembl_gene.csv
--- Needs species and gene loaded first. mgi_id is NULL for human and macaque genes
 LOAD DATA LOCAL INFILE 'db_tables/ensembl_gene.csv'
   INTO TABLE ensembl_gene
   CHARACTER SET utf8mb4
@@ -136,8 +99,6 @@ LOAD DATA LOCAL INFILE 'db_tables/ensembl_gene.csv'
     mgi_id = NULLIF(TRIM(TRAILING '\r' FROM @mgi_id), 'NA');
 
 -- parameter_group  <-  parameter_group.csv
--- Parent table. n_parameters is a count made in R: read into @n_parameters
--- and discarded, because it can be recalculated from parameter_group_map
 LOAD DATA LOCAL INFILE 'db_tables/parameter_group.csv'
   INTO TABLE parameter_group
   CHARACTER SET utf8mb4
@@ -151,7 +112,6 @@ LOAD DATA LOCAL INFILE 'db_tables/parameter_group.csv'
     rule = NULLIF(TRIM(TRAILING '\r' FROM @rule), 'NA');
 
 -- parameter  <-  parameter.csv
--- Needs impc_procedure loaded first. procedure_id is NULL when the procedure is unknown
 LOAD DATA LOCAL INFILE 'db_tables/parameter.csv'
   INTO TABLE parameter
   CHARACTER SET utf8mb4
@@ -167,8 +127,6 @@ LOAD DATA LOCAL INFILE 'db_tables/parameter.csv'
     in_impc_catalogue = (TRIM(TRAILING '\r' FROM @in_impc_catalogue) = 'TRUE');
 
 -- analysis  <-  analysis.csv
--- The main data table. Needs gene and parameter loaded first.
--- strain_name uses the SOP name (the CSV column is strain_name)
 LOAD DATA LOCAL INFILE 'db_tables/analysis.csv'
   INTO TABLE analysis
   CHARACTER SET utf8mb4
@@ -188,7 +146,6 @@ LOAD DATA LOCAL INFILE 'db_tables/analysis.csv'
     source_file = NULLIF(TRIM(TRAILING '\r' FROM @source_file), 'NA');
 
 -- lacz_expression  <-  lacz_expression.csv
--- Needs analysis loaded first. One row per analysis per tissue
 LOAD DATA LOCAL INFILE 'db_tables/lacz_expression.csv'
   INTO TABLE lacz_expression
   CHARACTER SET utf8mb4
@@ -202,7 +159,6 @@ LOAD DATA LOCAL INFILE 'db_tables/lacz_expression.csv'
     expression = NULLIF(TRIM(TRAILING '\r' FROM @expression), 'NA');
 
 -- parameter_variant  <-  parameter_variant.csv
--- Needs parameter loaded first. Every version of each parameter
 LOAD DATA LOCAL INFILE 'db_tables/parameter_variant.csv'
   INTO TABLE parameter_variant
   CHARACTER SET utf8mb4
@@ -217,7 +173,6 @@ LOAD DATA LOCAL INFILE 'db_tables/parameter_variant.csv'
     description = NULLIF(TRIM(TRAILING '\r' FROM @description), 'NA');
 
 -- parameter_group_map  <-  parameter_group_map.csv
--- Link table: needs parameter and parameter_group loaded first
 LOAD DATA LOCAL INFILE 'db_tables/parameter_group_map.csv'
   INTO TABLE parameter_group_map
   CHARACTER SET utf8mb4
@@ -230,7 +185,6 @@ LOAD DATA LOCAL INFILE 'db_tables/parameter_group_map.csv'
     group_id = NULLIF(TRIM(TRAILING '\r' FROM @group_id), 'NA');
 
 -- gene_disease  <-  gene_disease.csv
--- Link table: needs gene and disease loaded first
 LOAD DATA LOCAL INFILE 'db_tables/gene_disease.csv'
   INTO TABLE gene_disease
   CHARACTER SET utf8mb4
@@ -244,7 +198,6 @@ LOAD DATA LOCAL INFILE 'db_tables/gene_disease.csv'
     doid = NULLIF(TRIM(TRAILING '\r' FROM @doid), 'NA');
 
 -- disease_model_genotype  <-  disease_model_genotype.csv
--- Needs gene_disease loaded first
 LOAD DATA LOCAL INFILE 'db_tables/disease_model_genotype.csv'
   INTO TABLE disease_model_genotype
   CHARACTER SET utf8mb4
@@ -257,7 +210,6 @@ LOAD DATA LOCAL INFILE 'db_tables/disease_model_genotype.csv'
     genotype_id = NULLIF(TRIM(TRAILING '\r' FROM @genotype_id), 'NA');
 
 -- homology  <-  homology.csv
--- Needs ensembl_gene loaded first (both IDs must exist there)
 LOAD DATA LOCAL INFILE 'db_tables/homology.csv'
   INTO TABLE homology
   CHARACTER SET utf8mb4
@@ -273,7 +225,6 @@ LOAD DATA LOCAL INFILE 'db_tables/homology.csv'
     last_common_ancestor = NULLIF(TRIM(TRAILING '\r' FROM @last_common_ancestor), 'NA');
 
 -- query_gene  <-  query_gene.csv
--- The collaborator's genes. n_analyses is a count made in R: read and discarded
 LOAD DATA LOCAL INFILE 'db_tables/query_gene.csv'
   INTO TABLE query_gene
   CHARACTER SET utf8mb4
@@ -285,9 +236,7 @@ LOAD DATA LOCAL INFILE 'db_tables/query_gene.csv'
     gene_symbol = NULLIF(TRIM(TRAILING '\r' FROM @gene_symbol), 'NA'),
     mgi_id = NULLIF(TRIM(TRAILING '\r' FROM @mgi_id), 'NA');
 
--- =============================================================================
--- CHECK: row counts must equal (lines in CSV - 1). Expected values on the right.
--- =============================================================================
+-- CHECK: row counts should equal (lines in csv - 1), expected numbers are in the 3rd column
 SELECT 'species' AS tbl, COUNT(*) AS n_rows, 3 AS expected FROM species
 UNION ALL SELECT 'impc_procedure',         COUNT(*), 51     FROM impc_procedure
 UNION ALL SELECT 'gene',                   COUNT(*), 6923   FROM gene
@@ -305,13 +254,13 @@ UNION ALL SELECT 'disease_model_genotype', COUNT(*), 138055 FROM disease_model_g
 UNION ALL SELECT 'homology',               COUNT(*), 48760  FROM homology
 UNION ALL SELECT 'query_gene',             COUNT(*), 5      FROM query_gene;
 
--- NULLs really are NULL (not the text 'NA'): both numbers should be 0
+-- Check NULLs really are NULL (not the text 'NA'): both numbers should be 0
 SELECT
   (SELECT COUNT(*) FROM analysis WHERE parameter_id = 'NA' OR mouse_life_stage = 'NA'
                                     OR allele_symbol = 'NA' OR parameter_name_unlinked = 'NA') AS text_na_in_analysis,
   (SELECT COUNT(*) FROM parameter WHERE procedure_source = 'NA') AS text_na_in_parameter;
 
--- How many real NULLs (missing values kept, not deleted)
+-- Count how many real NULLs (missing values kept, not deleted)
 SELECT SUM(parameter_id IS NULL)     AS no_parameter_id,     -- Expect 169
        SUM(mouse_life_stage IS NULL) AS no_life_stage,       -- Expect 261
        SUM(pvalue IS NULL)           AS no_pvalue,           -- Expect 291
