@@ -28,7 +28,7 @@ Then load the database and start the dashboard (replace `your_user` with your My
 
 ```bash
 mysql -u your_user -p -e "CREATE DATABASE impc_group10;"
-mysql -u your_user -p impc_group10 < impc_group10_sql/impc_group10_dump.sql
+gunzip < impc_group10_sql/impc_group10_dump.sql.gz | mysql -u root -p impc_group10
 ```
 
 Before starting the dashboard, type your MySQL password into `rshiny/db_config.R`.
@@ -41,7 +41,7 @@ shiny::runApp("rshiny/DCDM_RShiny.R")
 - Raw files in `group10_data/` are never edited; all fixes are made in code.
 - Every step logs what it changed and how many rows were affected.
 - Values are only corrected when the correction is supported by the source or reference data; otherwise they are stored as `NA` in R and imported as `NULL` in MySQL.
-- Where the SOP maximum lengths are shorter than its own allowed values (eg. `mouse_strain` 25 vs 26 characters, LacZ 19 vs 20), column sizes were set from the real data so no records are lost.
+- Where the SOP maximum lengths are shorter than its own allowed values (eg. `strain_name` 25 vs 26 characters, LacZ 19 vs 20), column sizes were set from the real data so no records are lost.
 - Analysis keys are checked in R before loading; MySQL enforces the rest.
 - Steps 0-4 use base R only and record `sessionInfo()` and output checksums, so re-runs can be compared.
 

@@ -12,7 +12,7 @@ supporting files) and 2 tables from `04_split.qmd` (the experimental results:
 | `schema.sql` | Creates the database `impc_group10`: 16 tables (primary keys, foreign keys, CHECK constraints, indexes) and 4 helper views |
 | `load.sql` | Loads the 16 CSVs from `db_tables/` into the tables, parents first, with foreign-key checks on |
 | `queries.sql` | Answers the collaborator's questions for the 5 genes of interest (Cep83, Rimoc1, Aqp11, Itga8, Ppm1m); creates 8 named views `q1_…` to `q8_…` |
-| `impc_group10_schema.png` / `.svg` | Database schema diagram (ER diagram) for the report |
+| `impc_group10_schema.svg` | Database schema diagram (ER diagram) for the report |
 | `impc_group10_dump.sql` | Backup of the full database (structure and data) |
 
 Each script starts with a header explaining what it does and why, and every
@@ -44,7 +44,7 @@ mysql -u root -p < impc_group10_sql/queries.sql
 **Or restore from the dump**
 ```bash
 mysql -u root -p -e "CREATE DATABASE impc_group10;"
-mysql -u root -p impc_group10 < impc_group10_sql/impc_group10_dump.sql
+gunzip < impc_group10_sql/impc_group10_dump.sql.gz | mysql -u root -p impc_group10
 ```
 
 ## Checks built in
