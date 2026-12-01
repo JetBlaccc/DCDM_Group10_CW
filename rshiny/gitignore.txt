@@ -1,0 +1,4 @@
+db_config.R
+.Rhistory
+.RData
+.Rproj.user/
