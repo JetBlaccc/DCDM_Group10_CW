@@ -24,7 +24,7 @@ Each page has a collapsible "How to browse this page" guide and a Next step butt
    mysql -u USER -p impc_group10 < impc_group10_dump.sql
    ```
 
-2. Copy `db_config.example.R` to `db_config.R` and fill in your own MySQL login.
+2. Create `db_config.R` and fill in your own MySQL login.
    `db_config.R` is in `.gitignore` and must never be committed.
    If no database is available, the app reads the CSV files in `db_tables/` instead.
 
