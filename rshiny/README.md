@@ -51,7 +51,7 @@ and development process.
 The final dashboard (`app.R`) builds upon this implementation, extending its functionality, visual
 presentation and usability in response to the collaborator's requirements.
 
-During development, we explored additional Shiny and web design techniques using Mastering Shiny, the bslib documentation, MDN Web Docs and W3Schools CSS. A large language model (LLM) was also used to assist with extending the original code, implementing our planned interface design, organising the analytical workflow and troubleshooting technical issues.
+During development, we explored additional Shiny and web design techniques using Mastering Shiny, the bslib documentation, MDN Web Docs and W3Schools CSS. The heatmap uses the "Reds" colour palette from ColorBrewer.A large language model (LLM) was also used to assist with extending the original code, implementing our planned interface design, organising the analytical workflow and troubleshooting technical issues.
 
 The dashboard was iteratively refined, reviewed and tested by the group against our database to ensure
 that its functionality aligned with the collaborator's requirements.
