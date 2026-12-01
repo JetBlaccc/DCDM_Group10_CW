@@ -53,7 +53,7 @@ presentation and usability in response to the collaborator's requirements.
 
 During development, we explored additional web design techniques using
 [MDN Web Docs](https://developer.mozilla.org/en-US/) and [W3Schools CSS](https://www.w3schools.com/css/).
-Generative AI (Claude) was also used to assist with code development, interface design and troubleshooting.
+A large language model (LLM) was also used to assist with code development, interface design and troubleshooting.
 
 The dashboard was iteratively refined, reviewed and tested by the group against our database to ensure
 that its functionality aligned with the collaborator's requirements.
